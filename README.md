@@ -1,4 +1,4 @@
-﻿# Escala Calendário
+# Escala Calendário
 
 PWA estático para ler a foto de uma escala de trabalho e gerar um arquivo ICS. A foto é processada no navegador; a importação no calendário é feita pelo próprio celular.
 
@@ -6,8 +6,11 @@ PWA estático para ler a foto de uma escala de trabalho e gerar um arquivo ICS. 
 
 Abra esta pasta em um servidor estático (por exemplo, Live Server ou `npx serve`). Acesse o endereço local pelo navegador; módulos JavaScript e câmera precisam de `localhost` ou HTTPS.
 
-## Publicar
+## Ativar GitHub Pages
 
-O código fica em GitHub Pages, sem servidor ou banco de dados. Veja `Docs/Brain-escala-calendario/` para arquitetura, regras, pendências e testes esperados.
+1. Abra **Settings → Pages** no repositório.
+2. Em **Build and deployment**, escolha **Deploy from a branch**.
+3. Selecione a branch `main` e a pasta `/(root)`, depois clique em **Save**.
+4. Depois da publicação, o endereço será `https://danmaialemida.github.io/Escala-Calendario/`.
 
-O arquivo de referência com escalas foi mantido fora deste repositório público porque contém nomes e horários de outras pessoas.
+Veja `Docs/Brain-escala-calendario/` para arquitetura, regras, pendências e testes esperados. A foto de referência, que mostra nomes e horários de outras pessoas, fica fora do repositório público.
