@@ -48,6 +48,10 @@ Execução local em Node.js: os nove casos abaixo passaram.
 
 Validação local do parser: passaram os casos Daniel, Daniel/Daniel M, escolha explícita e memória de fullName, com palavras OCR sintéticas.
 
+Regressão de cabeçalho: passou cenário sintético com tabelas lado a lado e empilhadas; Daniel foi associado à seção correta e retornou as datas 13 a 19 e os turnos esperados. A foto JPEG ainda não foi processada por OCR neste ambiente.
+
+Também passaram três variantes com cabeçalhos limpos, erros de OCR de um caractere (`5UN`, `M0N`, `FR1`) e `SUN` ausente. O OCR real da imagem continua pendente.
+
 ## Foto de referência
 
 - A imagem contém várias tabelas na mesma foto. Uma simulação com cabeçalho de outra tabela antes da tabela do Daniel passou e retornou os dias 13 a 19 esperados.
@@ -59,3 +63,4 @@ Validação local do parser: passaram os casos Daniel, Daniel/Daniel M, escolha 
 - Testar com fotos tiradas à mão, tortas e com sombra
 
 Resultados dos testes vão em [[Bugs]].
+

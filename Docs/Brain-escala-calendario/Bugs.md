@@ -21,14 +21,18 @@ O agente deve ler esta nota antes de mexer no código e registrar aqui todo erro
 
 ## Abertos
 
-- nenhum
 - 2026-12-19 | js/ics.js | iPhone pode não reconhecer TZID America/Regina | incluir VTIMEZONE ou horário flutuante | aberto, não testado
-- 2026-12-19 | js/parser.js | pega a primeira linha que bate com o nome; com Daniel e Daniel M pode pegar a errada | implementar tela de escolha (passo 3b do guia) | aberto
 
 ## Resolvidos
+
+- 2026-12-19 | js/parser.js | cabeçalhos visíveis podiam não ser reconhecidos se o OCR errasse um caractere ou omitisse SUN | tolerar um erro de caractere e aceitar uma sequência ordenada de pelo menos cinco dias | 3 regressões sintéticas passaram; confirmar OCR da JPEG no celular
+- 2026-12-19 | sw.js | dispositivos com PWA instalado podiam manter parser antigo em cache após publicação | incrementar versão do cache do service worker até v4 para forçar atualização dos arquivos | mudança publicada; confirmar atualização no celular
+- 2026-12-19 | js/parser.js | ao encontrar vários cabeçalhos, o parser podia buscar o nome na seção errada | associar cada cabeçalho às linhas até o próximo quadro e procurar o nome em cada seção | correção implementada; aguarda confirmação no celular
+- 2026-12-19 | js/parser.js | cabeçalhos de tabelas lado a lado eram agrupados pela altura | selecionar sequência horizontal e aceitar nomes completos dos dias em inglês | correção publicada; OCR real ainda precisa de confirmação
 
 - 2026-12-19 | js/normalize.js | regra de tarde não ajustava inícios entre 1 e 5 nem virada para 00:30 | ajustar o início e normalizar a hora final para 24h | resolvido; 9 casos automatizados passaram
 - 2026-12-19 | icons | icon-192.png e icon-512.png ainda não existiam | criar ícones locais para o PWA | resolvido
 - 2026-12-19 | js/parser.js e js/app.js | seleção de nomes parecidos não existia e célula podia entrar no texto do nome | separar palavras de nomes e turnos, listar candidatas e lembrar fullName | resolvido; cenários sintéticos passaram, OCR real pendente
 
 Veja [[Parser-e-OCR]] e [[Testes]].
+

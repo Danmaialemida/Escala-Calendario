@@ -24,8 +24,11 @@ PWA estático que lê a foto de uma escala de trabalho, acha a linha do usuário
 
 ## Estado atual
 
+- Parser agora tolera pequenos erros OCR e cabeçalhos incompletos; 3 regressões sintéticas passaram, falta confirmar OCR da JPEG no celular
+
 - Projeto implementado a partir do esqueleto; normalização e parser passaram testes locais sintéticos
-- OCR da foto de referência e teste em navegador ainda pendentes
 - Ícones locais criados
 - Tela de escolha de nomes parecidos implementada; falta validar com foto real
-- Link do GitHub Pages ainda não publicado
+- GitHub Pages está ativo, conforme confirmação do usuário; últimas alterações ainda precisam ser servidas para validar no celular
+
+

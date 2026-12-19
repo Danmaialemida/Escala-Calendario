@@ -10,28 +10,24 @@ Voltar: [[00-Index]]
 
 ## Etapas
 
-1. Pré-processar a imagem no canvas
-2. Tesseract devolve palavras com caixa
-3. Achar a linha de cabeçalho com SUN, MON, TUE, WED, THUR, FRI, SAT
-4. Achar as datas acima de cada dia
-5. Achar o nome do usuário e a faixa vertical da linha (se houver mais de uma candidata, pedir a escolha)
-6. Jogar cada texto da faixa na coluna mais próxima
-7. Normalizar cada célula
-8. Marcar como incerta a célula vazia ou fora do padrão
+1. Pré-processar a imagem no canvas.
+2. Tesseract devolve palavras com caixa.
+3. Localizar cabeçalhos SUN, MON, TUE, WED, THUR, FRI e SAT.
+4. Localizar as datas acima de cada dia.
+5. Achar o nome e a faixa vertical da linha do usuário.
+6. Associar cada texto à coluna mais próxima.
+7. Normalizar cada célula e marcar resultados incertos.
+
+## Fotos com várias tabelas
+
+Uma foto pode ter tabelas lado a lado ou empilhadas. O parser procura sequências horizontais ordenadas de dias e limita a busca do nome à seção entre um cabeçalho e o próximo. Os cabeçalhos usam inglês (`SUN`, `MON`, `TUE`, `WED`, `THUR`, `FRI`, `SAT`); o idioma da interface não altera o OCR, que usa `eng`. O parser aceita nomes completos, pequenos erros de um caractere e sequências com pelo menos cinco dias em ordem. Confirmar com OCR real no celular ainda está pendente.
 
 ## Pontos frágeis
 
-- Letra de mão confunde o OCR
-- Foto torta ou com sombra quebra o alinhamento das colunas
-- Anotações à mão como Cat 1 perto das datas
-- Quinta-feira escrita como THUR
-- Nomes parecidos na mesma foto: o parser devolve todas as candidatas e o app pede a escolha ao usuário
+- Letra de mão confunde o OCR.
+- Foto torta ou com sombra pode quebrar o alinhamento.
+- Anotações à mão próximas às datas podem confundir a leitura.
+- Nomes parecidos podem exigir escolha manual.
 
-## Ajustes, em ordem
+Veja [[Bugs]] e [[Testes]].
 
-1. Limiar de binarização em preprocess.js, ou desligar
-2. Modo de segmentação do Tesseract e lista de caracteres permitidos
-3. Tolerâncias do parser
-4. A validação manual é sempre o plano B
-
-Relacionado: [[Bugs]], [[Skills]], [[Testes]]
