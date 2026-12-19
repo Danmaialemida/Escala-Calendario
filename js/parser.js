@@ -3,21 +3,16 @@ import { normalizeCell } from './normalize.js';
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THUR', 'FRI', 'SAT'];
 const ALIASES = {
-  SUN: ['SUN'],
-  MON: ['MON'],
-  TUE: ['TUE', 'TUES'],
-  WED: ['WED'],
-  THUR: ['THUR', 'THU', 'THURS'],
-  FRI: ['FRI'],
-  SAT: ['SAT']
-};
-
-function clean(s) {
-  return s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-}
-
-function findHeaderColumns(words) {
-  // procura uma palavra por dia da semana, na mesma faixa vertical
+  SUN: ['SUN', 'SUNDAY'],
+  MON: ['MON', 'MONDAY'],
+  TUE: ['TUE', 'TUES', 'TUESDAY'],
+  WED: ['WED', 'WEDNESDAY'],
+  THUR: ['THUR', 'THU', 'THURS', 'THURSDAY'],
+  FRI: ['FRI', 'FRIDAY'],
+  SAT: ['SAT', 'SATURDAY']
+}function findHeaderColumns(words) {
+  // A foto pode conter várias tabelas na mesma altura. Agrupar só por Y
+  // mistura os dias delas; avalia sequências ordenadas de cabeçalhos por X.
   const hits = [];
   for (const w of words) {
     const c = clean(w.text);
@@ -27,20 +22,39 @@ function findHeaderColumns(words) {
   }
   if (hits.length < 5) return null;
 
-  // agrupa por altura parecida e escolhe o grupo com mais dias distintos
   let best = null;
   for (const h of hits) {
-    const group = hits.filter((o) => Math.abs(o.cy - h.cy) < 40);
-    const days = new Set(group.map((g) => g.day));
-    if (!best || days.size > best.days.size) best = { group, days };
+    const row = hits.filter((o) => Math.abs(o.cy - h.cy) < 55)
+      .sort((a, b) => a.cx - b.cx);
+    // Tenta iniciar a sequência em cada ocorrência de domingo. Cabeçalhos
+    // repetidos em quadros vizinhos deixam de sobrescrever a mesma coluna.
+    for (let start = 0; start < row.length; start++) {
+      if (row[start].day !== 'SUN') continue;
+      const sequence = [row[start]];
+      let last = row[start];
+      for (let i = start + 1; i < row.length; i++) {
+        const nextDay = WEEKDAYS[WEEKDAYS.indexOf(last.day) + 1];
+        if (!nextDay) break;
+        const candidate = row[i];
+        const gap = candidate.cx - last.cx;
+        if (candidate.day === nextDay && gap > 12) {
+          sequence.push(candidate);
+          last = candidate;
+        }
+      }
+      if (sequence.length < 5) continue;
+      const gaps = sequence.slice(1).map((item, i) => item.cx - sequence[i].cx);
+      const spread = Math.max(...gaps) - Math.min(...gaps);
+      const score = sequence.length * 100 - spread;
+      if (!best || score > best.score) best = { sequence, score };
+    }
   }
-  if (!best || best.days.size < 5) return null;
+  if (!best) return null;
 
   const cols = {};
-  for (const g of best.group) cols[g.day] = g;
+  for (const g of best.sequence) cols[g.day] = g;
   return cols;
 }
-
 function findDates(words, cols) {
   // números logo acima de cada dia da semana
   const dates = {};
