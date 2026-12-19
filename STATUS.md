@@ -10,7 +10,8 @@ Sempre atualizar as notas do Obsidian do projeto junto com mudanças de código 
 - O parser agora considera a sequência horizontal, para evitar misturar tabelas lado a lado, e reconhece abreviações e nomes completos em inglês.
 - Também tolera um caractere errado e até dois dias ausentes no cabeçalho; três regressões sintéticas passaram.
 - Cada cabeçalho é associado à seção da tabela logo abaixo dele, evitando procurar o nome em outro quadro.
-- Cache do service worker atualizado para v4, para substituir o parser antigo nos dispositivos.
+- Cache do service worker atualizado para v5, para substituir os arquivos antigos nos dispositivos.
+- OCR tenta duas combinações de imagem/modo e exibe quantidade de palavras e rótulos de dias se continuar falhando.
 - Verificação de sintaxe e regressão sintética com tabelas sobrepostas passaram. O OCR real da foto ainda aguarda teste; o navegador e o OCR não estão disponíveis nesta sessão.
-- O usuário confirmou que o GitHub Pages está ativo; os commits mais recentes de OCR e cache foram publicados depois dessa confirmação.
+- O usuário confirmou que o GitHub Pages está ativo; o código e cache v5 mais recentes foram enviados para `main`.
 

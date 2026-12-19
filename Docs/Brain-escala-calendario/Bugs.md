@@ -21,12 +21,13 @@ O agente deve ler esta nota antes de mexer no código e registrar aqui todo erro
 
 ## Abertos
 
+- 2026-12-19 | js/ocr.js e js/preprocess.js | foto de referência continua sem detectar cabeçalho após ajuste do parser | OCR dependia de uma configuração e da saída de caixas padrão | executar duas leituras (imagem original e tratada) em modos diferentes, pedir TSV e mostrar diagnóstico local; pendente confirmar resultado da JPEG
 - 2026-12-19 | js/ics.js | iPhone pode não reconhecer TZID America/Regina | incluir VTIMEZONE ou horário flutuante | aberto, não testado
 
 ## Resolvidos
 
 - 2026-12-19 | js/parser.js | cabeçalhos visíveis podiam não ser reconhecidos se o OCR errasse um caractere ou omitisse SUN | tolerar um erro de caractere e aceitar uma sequência ordenada de pelo menos cinco dias | 3 regressões sintéticas passaram; confirmar OCR da JPEG no celular
-- 2026-12-19 | sw.js | dispositivos com PWA instalado podiam manter parser antigo em cache após publicação | incrementar versão do cache do service worker até v4 para forçar atualização dos arquivos | mudança publicada; confirmar atualização no celular
+- 2026-12-19 | sw.js | dispositivos com PWA instalado podiam manter arquivos antigos em cache após publicação | incrementar versão do cache do service worker para v5 para forçar atualização | mudança publicada; confirmar atualização no celular
 - 2026-12-19 | js/parser.js | ao encontrar vários cabeçalhos, o parser podia buscar o nome na seção errada | associar cada cabeçalho às linhas até o próximo quadro e procurar o nome em cada seção | correção implementada; aguarda confirmação no celular
 - 2026-12-19 | js/parser.js | cabeçalhos de tabelas lado a lado eram agrupados pela altura | selecionar sequência horizontal e aceitar nomes completos dos dias em inglês | correção publicada; OCR real ainda precisa de confirmação
 

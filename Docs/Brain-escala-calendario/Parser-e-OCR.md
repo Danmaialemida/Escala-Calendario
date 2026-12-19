@@ -20,7 +20,7 @@ Voltar: [[00-Index]]
 
 ## Fotos com várias tabelas
 
-Uma foto pode ter tabelas lado a lado ou empilhadas. O parser procura sequências horizontais ordenadas de dias e limita a busca do nome à seção entre um cabeçalho e o próximo. Os cabeçalhos usam inglês (`SUN`, `MON`, `TUE`, `WED`, `THUR`, `FRI`, `SAT`); o idioma da interface não altera o OCR, que usa `eng`. O parser aceita nomes completos, pequenos erros de um caractere e sequências com pelo menos cinco dias em ordem. Confirmar com OCR real no celular ainda está pendente.
+Uma foto pode ter tabelas lado a lado ou empilhadas. O parser procura sequências horizontais ordenadas de dias e limita a busca do nome à seção entre um cabeçalho e o próximo. Os cabeçalhos usam inglês (`SUN`, `MON`, `TUE`, `WED`, `THUR`, `FRI`, `SAT`); o idioma da interface não altera o OCR, que usa `eng`. O parser aceita nomes completos, pequenos erros de um caractere e sequências com pelo menos cinco dias em ordem. O OCR tenta a foto original em modo de texto esparso e, se falhar, a versão tratada em outro modo, extraindo caixas do TSV. A confirmação real da JPEG ainda está pendente.
 
 ## Pontos frágeis
 

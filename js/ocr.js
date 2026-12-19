@@ -12,32 +12,62 @@ function loadScript(src) {
   });
 }
 
-export async function runOcr(canvas, onProgress) {
-  await loadScript(TESSERACT_URL);
-
-  const result = await window.Tesseract.recognize(canvas, 'eng', {
-    logger: (m) => {
-      if (m.status === 'recognizing text' && onProgress) {
-        onProgress(Math.round(m.progress * 100));
-      }
-    }
-  });
-
-  // cada palavra: texto, confiança e caixa
+function parseTsv(tsv) {
   const words = [];
-  for (const w of result.data.words || []) {
-    const text = (w.text || '').trim();
-    if (!text) continue;
+  const lines = (tsv || '').split(/\r?\n/);
+  for (const line of lines.slice(1)) {
+    const cells = line.split('\t');
+    if (Number(cells[0]) !== 5 || !cells[11]?.trim()) continue;
+    const x0 = Number(cells[6]);
+    const y0 = Number(cells[7]);
+    const x1 = x0 + Number(cells[8]);
+    const y1 = y0 + Number(cells[9]);
     words.push({
-      text,
-      conf: w.confidence,
-      x0: w.bbox.x0,
-      y0: w.bbox.y0,
-      x1: w.bbox.x1,
-      y1: w.bbox.y1,
-      cx: (w.bbox.x0 + w.bbox.x1) / 2,
-      cy: (w.bbox.y0 + w.bbox.y1) / 2
+      text: cells.slice(11).join('\t').trim(),
+      conf: Number(cells[10]),
+      x0, y0, x1, y1,
+      cx: (x0 + x1) / 2,
+      cy: (y0 + y1) / 2
     });
   }
   return words;
 }
+
+export async function runOcr(canvas, onProgress, pageSegMode = '11') {
+  await loadScript(TESSERACT_URL);
+
+  const worker = await window.Tesseract.createWorker('eng', 1, {
+    logger: (m) => {
+      if (m.status === 'recognizing text' && onProgress) onProgress(Math.round(m.progress * 100));
+    }
+  });
+
+  try {
+    await worker.setParameters({
+      tessedit_pageseg_mode: String(pageSegMode),
+      preserve_interword_spaces: '1'
+    });
+
+    // TSV conserva uma caixa por palavra de forma explícita.
+    const result = await worker.recognize(canvas, {}, { tsv: true });
+    const words = [];
+    for (const w of result.data.words || []) {
+      const text = (w.text || '').trim();
+      if (!text) continue;
+      words.push({
+        text,
+        conf: w.confidence,
+        x0: w.bbox.x0,
+        y0: w.bbox.y0,
+        x1: w.bbox.x1,
+        y1: w.bbox.y1,
+        cx: (w.bbox.x0 + w.bbox.x1) / 2,
+        cy: (w.bbox.y0 + w.bbox.y1) / 2
+      });
+    }
+    return words.length ? words : parseTsv(result.data.tsv);
+  } finally {
+    await worker.terminate();
+  }
+}
+

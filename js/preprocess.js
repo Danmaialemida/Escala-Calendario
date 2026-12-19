@@ -1,16 +1,23 @@
 // Carrega o arquivo em um canvas, reduz se for gigante e melhora o contraste.
 export async function preprocess(file) {
   const bitmap = await createImageBitmap(file);
-  const MAX = 2600;
+  const MAX = 3400;
   const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
   const w = Math.round(bitmap.width * scale);
   const h = Math.round(bitmap.height * scale);
+
+  // Mantém uma cópia original para o OCR alternativo e uma cópia tratada.
+  const sourceCanvas = document.createElement('canvas');
+  sourceCanvas.width = w;
+  sourceCanvas.height = h;
+  sourceCanvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+  bitmap.close?.();
 
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(bitmap, 0, 0, w, h);
+  ctx.drawImage(sourceCanvas, 0, 0);
 
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
@@ -34,5 +41,6 @@ export async function preprocess(file) {
   }
 
   ctx.putImageData(img, 0, 0);
-  return canvas;
+  return { sourceCanvas, enhancedCanvas: canvas };
 }
+

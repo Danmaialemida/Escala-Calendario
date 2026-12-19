@@ -24,7 +24,7 @@ PWA estático que lê a foto de uma escala de trabalho, acha a linha do usuário
 
 ## Estado atual
 
-- Parser agora tolera pequenos erros OCR e cabeçalhos incompletos; 3 regressões sintéticas passaram, falta confirmar OCR da JPEG no celular
+- Parser/OCR agora tentam modos alternativos e exibem diagnóstico local; regressões sintéticas passaram, falta confirmar a JPEG no celular
 
 - Projeto implementado a partir do esqueleto; normalização e parser passaram testes locais sintéticos
 - Ícones locais criados

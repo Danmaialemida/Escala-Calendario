@@ -64,13 +64,29 @@ async function handleImage(file) {
   $('progressText').textContent = 'Preparando a imagem';
 
   try {
-    const canvas = await preprocess(file);
+    const canvases = await preprocess(file);
     $('progressText').textContent = 'Lendo o texto';
-    ocrWords = await runOcr(canvas, (p) => { $('progress').value = p; });
+    ocrWords = await runOcr(canvases.sourceCanvas, (p) => { $('progress').value = p; }, '11');
 
-    const result = parseSchedule(ocrWords, name, null, cfg.fullName || '');
+    let result = parseSchedule(ocrWords, name, null, cfg.fullName || '');
     if (result.error) {
-      alert(result.error + ' Tente outra foto, mais reta e com boa luz.');
+      $('progressText').textContent = 'Tentando outra leitura da imagem';
+      const alternateWords = await runOcr(canvases.enhancedCanvas, (p) => { $('progress').value = p; }, '6');
+      const alternateResult = parseSchedule(alternateWords, name, null, cfg.fullName || '');
+      const initialScore = (result.debug?.weekdayTokens.length || 0) * 100 + (result.debug?.wordCount || 0);
+      const alternateScore = (alternateResult.debug?.weekdayTokens.length || 0) * 100 + (alternateResult.debug?.wordCount || 0);
+      if (!alternateResult.error || alternateScore >= initialScore) {
+        ocrWords = alternateWords;
+        result = alternateResult;
+      }
+    }
+    if (result.error) {
+      const debug = result.debug;
+      const details = debug
+        ? '\n\nDiagnóstico: o OCR leu ' + debug.wordCount + ' palavras; rótulos de dias reconhecidos: ' +
+          (debug.weekdayTokens.join(', ') || 'nenhum') + '.'
+        : '';
+      alert(result.error + ' Tente outra foto, mais reta e com boa luz.' + details);
       show('home');
       return;
     }
@@ -182,3 +198,4 @@ function init() {
 }
 
 init();
+

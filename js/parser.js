@@ -56,7 +56,7 @@ function findHeaderCandidates(words) {
     const day = weekdayFor(w.text);
     if (day) hits.push({ day, ...w });
   }
-  if (hits.length < 5) return null;
+  if (hits.length < 5) return [];
 
   const headers = [];
   for (const h of hits) {
@@ -157,7 +157,13 @@ function findUserRows(words, userName, headerY, cols, bottomY = Infinity) {
 
 export function parseSchedule(words, userName, selectedRow = null, fullName = '') {
   const headers = findHeaderCandidates(words);
-  if (!headers.length) return { error: 'Não achei o cabeçalho com os dias da semana.' };
+  if (!headers.length) {
+    const weekdayTokens = words.filter((word) => weekdayFor(word.text)).map((word) => word.text).slice(0, 20);
+    return {
+      error: 'Não achei o cabeçalho com os dias da semana.',
+      debug: { wordCount: words.length, weekdayTokens }
+    };
+  }
 
   const candidates = [];
   headers.forEach((header, index) => {
