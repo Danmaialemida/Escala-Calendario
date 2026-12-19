@@ -16,7 +16,7 @@ function clean(s) {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-function findHeaderColumns(words) {
+function findHeaderCandidates(words) {
   // A foto pode conter várias tabelas na mesma altura. Agrupar só por Y
   // mistura os dias delas; avalia sequências ordenadas de cabeçalhos por X.
   const hits = [];
@@ -28,7 +28,7 @@ function findHeaderColumns(words) {
   }
   if (hits.length < 5) return null;
 
-  let best = null;
+  const headers = [];
   for (const h of hits) {
     const row = hits.filter((o) => Math.abs(o.cy - h.cy) < 55)
       .sort((a, b) => a.cx - b.cx);
@@ -52,15 +52,19 @@ function findHeaderColumns(words) {
       const gaps = sequence.slice(1).map((item, i) => item.cx - sequence[i].cx);
       const spread = Math.max(...gaps) - Math.min(...gaps);
       const score = sequence.length * 100 - spread;
-      if (!best || score > best.score) best = { sequence, score };
+      const cols = Object.fromEntries(sequence.map((item) => [item.day, item]));
+      const headerY = Math.max(...sequence.map((item) => item.cy));
+      const duplicate = headers.find((header) =>
+        Math.abs(header.headerY - headerY) < 30 &&
+        Object.keys(cols).length === Object.keys(header.cols).length &&
+        Object.keys(cols).every((day) => Math.abs(cols[day].cx - header.cols[day].cx) < 35));
+      if (!duplicate) headers.push({ cols, headerY, score });
+      else if (score > duplicate.score) Object.assign(duplicate, { cols, headerY, score });
     }
   }
-  if (!best) return null;
-
-  const cols = {};
-  for (const g of best.sequence) cols[g.day] = g;
-  return cols;
+  return headers.sort((a, b) => a.headerY - b.headerY);
 }
+
 function findDates(words, cols) {
   // números logo acima de cada dia da semana
   const dates = {};
@@ -75,7 +79,7 @@ function findDates(words, cols) {
   return dates;
 }
 
-function findUserRows(words, userName, headerY, cols) {
+function findUserRows(words, userName, headerY, cols, bottomY = Infinity) {
   const target = clean(userName);
   if (!target) return [];
 
@@ -83,7 +87,7 @@ function findUserRows(words, userName, headerY, cols) {
   // nomes compostos (por exemplo, "Daniel" e "M") em uma única linha.
   const nameBoundary = Math.min(...Object.values(cols).map((c) => c.cx));
   const nameWords = words
-    .filter((w) => w.cy > headerY && w.x0 < nameBoundary && /^\p{L}[\p{L}.'-]*$/u.test(w.text))
+    .filter((w) => w.cy > headerY && w.cy < bottomY && w.x0 < nameBoundary && /^\p{L}[\p{L}.'-]*$/u.test(w.text))
     .sort((a, b) => a.cy - b.cy || a.x0 - b.x0);
   const bands = [];
   for (const word of nameWords) {
@@ -121,12 +125,16 @@ function findUserRows(words, userName, headerY, cols) {
 }
 
 export function parseSchedule(words, userName, selectedRow = null, fullName = '') {
-  const cols = findHeaderColumns(words);
-  if (!cols) return { error: 'Não achei o cabeçalho com os dias da semana.' };
+  const headers = findHeaderCandidates(words);
+  if (!headers.length) return { error: 'Não achei o cabeçalho com os dias da semana.' };
 
-  const headerY = Math.max(...Object.values(cols).map((c) => c.cy));
-  const dates = findDates(words, cols);
-  const candidates = findUserRows(words, userName, headerY, cols);
+  const candidates = [];
+  headers.forEach((header, index) => {
+    const nextHeader = headers.slice(index + 1).find((item) => item.headerY > header.headerY + 40);
+    const dates = findDates(words, header.cols);
+    const rows = findUserRows(words, userName, header.headerY, header.cols, nextHeader?.headerY);
+    rows.forEach((row) => candidates.push({ ...row, cols: header.cols, dates }));
+  });
   if (!candidates.length) return { error: 'Não achei o nome "' + userName + '" na imagem.' };
   const savedExact = fullName
     ? candidates.find((candidate) => clean(candidate.name) === clean(fullName))
@@ -143,7 +151,7 @@ export function parseSchedule(words, userName, selectedRow = null, fullName = ''
   const inRow = words.filter((w) => Math.abs(w.cy - row.cy) < rowHeight * 0.9 && w.x0 > row.x1);
 
   const days = WEEKDAYS.map((day) => {
-    const col = cols[day];
+    const col = row.cols[day];
     let text = '';
     if (col) {
       const mine = inRow
@@ -151,8 +159,8 @@ export function parseSchedule(words, userName, selectedRow = null, fullName = ''
           // coluna mais próxima
           let bestDay = null;
           let bestDist = Infinity;
-          for (const d of Object.keys(cols)) {
-            const dist = Math.abs(w.cx - cols[d].cx);
+          for (const d of Object.keys(row.cols)) {
+            const dist = Math.abs(w.cx - row.cols[d].cx);
             if (dist < bestDist) {
               bestDist = dist;
               bestDay = d;
@@ -166,12 +174,13 @@ export function parseSchedule(words, userName, selectedRow = null, fullName = ''
     const cell = normalizeCell(text);
     return {
       weekday: day,
-      date: dates[day] || null,
+      date: row.dates[day] || null,
       rawText: text,
       ...cell,
-      uncertain: cell.uncertain || !dates[day]
+      uncertain: cell.uncertain || !row.dates[day]
     };
   });
 
   return { days, rowName: row.name };
 }
+
