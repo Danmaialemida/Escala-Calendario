@@ -1,0 +1,99 @@
+// Monta a tela de validação e a tela de confirmação.
+import { fmt, parseHHMM } from './normalize.js';
+
+const LABELS = {
+  SUN: 'Domingo', MON: 'Segunda', TUE: 'Terça', WED: 'Quarta',
+  THUR: 'Quinta', FRI: 'Sexta', SAT: 'Sábado'
+};
+
+export function renderReview(days, container) {
+  container.innerHTML = '';
+  days.forEach((d, i) => {
+    const card = document.createElement('div');
+    card.className = 'card' + (d.uncertain ? ' uncertain' : '');
+    card.dataset.index = i;
+
+    const title = document.createElement('h3');
+    title.textContent = LABELS[d.weekday] + (d.date ? ' · dia ' + d.date : '');
+    card.appendChild(title);
+
+    if (!d.date) {
+      const dl = document.createElement('input');
+      dl.type = 'date';
+      dl.className = 'f-date';
+      dl.value = d.fullDate || '';
+      card.appendChild(dl);
+    }
+
+    const sel = document.createElement('select');
+    sel.className = 'f-type';
+    [['work', 'Trabalho'], ['off', 'OFF (folga)'], ['vac', 'VAC (férias)']].forEach(([v, t]) => {
+      const o = document.createElement('option');
+      o.value = v;
+      o.textContent = t;
+      if (d.type === v) o.selected = true;
+      sel.appendChild(o);
+    });
+    card.appendChild(sel);
+
+    const times = document.createElement('div');
+    times.className = 'times';
+    const s = document.createElement('input');
+    s.type = 'time';
+    s.className = 'f-start';
+    s.value = fmt(d.start);
+    const e = document.createElement('input');
+    e.type = 'time';
+    e.className = 'f-end';
+    e.value = fmt(d.end);
+    times.appendChild(s);
+    times.appendChild(e);
+    card.appendChild(times);
+
+    if (d.rawText) {
+      const hint = document.createElement('p');
+      hint.className = 'muted';
+      hint.textContent = 'Li na imagem: ' + d.rawText;
+      card.appendChild(hint);
+    }
+
+    const toggle = () => { times.style.display = sel.value === 'work' ? 'flex' : 'none'; };
+    sel.addEventListener('change', toggle);
+    toggle();
+
+    container.appendChild(card);
+  });
+}
+
+// Lê os valores editados de volta dos cartões.
+export function readReview(days, container) {
+  const cards = container.querySelectorAll('.card');
+  return days.map((d, i) => {
+    const card = cards[i];
+    const type = card.querySelector('.f-type').value;
+    const start = parseHHMM(card.querySelector('.f-start').value);
+    const end = parseHHMM(card.querySelector('.f-end').value);
+    const dateInput = card.querySelector('.f-date');
+    return {
+      ...d,
+      type,
+      start: type === 'work' ? start : null,
+      end: type === 'work' ? end : null,
+      fullDate: dateInput ? dateInput.value : d.fullDate
+    };
+  });
+}
+
+export function renderSummary(days, ul) {
+  ul.innerHTML = '';
+  days.forEach((d) => {
+    const li = document.createElement('li');
+    const when = d.fullDate || '';
+    let what;
+    if (d.type === 'off') what = 'OFF';
+    else if (d.type === 'vac') what = 'VAC';
+    else what = fmt(d.start) + ' às ' + fmt(d.end);
+    li.textContent = LABELS[d.weekday] + ' ' + when + ': ' + what;
+    ul.appendChild(li);
+  });
+}

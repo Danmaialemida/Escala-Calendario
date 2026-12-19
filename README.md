@@ -1,4 +1,4 @@
-# Escala Calendário
+﻿# Escala Calendário
 
 PWA estático para ler a foto de uma escala de trabalho e gerar um arquivo ICS. A foto é processada no navegador; a importação no calendário é feita pelo próprio celular.
 
