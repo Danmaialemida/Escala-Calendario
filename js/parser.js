@@ -130,7 +130,10 @@ export function parseSchedule(words, userName, selectedRow = null, fullName = ''
 
   const candidates = [];
   headers.forEach((header, index) => {
-    const nextHeader = headers.slice(index + 1).find((item) => item.headerY > header.headerY + 40);
+    const nextHeader = headers.slice(index + 1).find((item) =>
+      item.headerY > header.headerY + 40 &&
+      Math.abs(item.cols.SUN.cx - header.cols.SUN.cx) < 120 &&
+      Math.abs(item.cols.SAT.cx - header.cols.SAT.cx) < 120);
     const dates = findDates(words, header.cols);
     const rows = findUserRows(words, userName, header.headerY, header.cols, nextHeader?.headerY);
     rows.forEach((row) => candidates.push({ ...row, cols: header.cols, dates }));
