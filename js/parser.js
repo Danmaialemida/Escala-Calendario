@@ -16,15 +16,45 @@ function clean(s) {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
+function oneEditAway(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+    } else {
+      if (++edits > 1) return false;
+      if (a.length >= b.length) i++;
+      if (b.length >= a.length) j++;
+    }
+  }
+  return edits + (i < a.length || j < b.length ? 1 : 0) <= 1;
+}
+
+function weekdayFor(text) {
+  const token = clean(text);
+  for (const day of WEEKDAYS) {
+    if (ALIASES[day].includes(token)) return day;
+  }
+  // Tesseract às vezes troca ou perde um caractere nos cabeçalhos impressos.
+  if (token.length >= 3 && token.length <= 5) {
+    for (const day of WEEKDAYS) {
+      if (ALIASES[day].some((alias) => alias.length <= 5 && oneEditAway(token, alias))) return day;
+    }
+  }
+  return null;
+}
+
 function findHeaderCandidates(words) {
   // A foto pode conter várias tabelas na mesma altura. Agrupar só por Y
   // mistura os dias delas; avalia sequências ordenadas de cabeçalhos por X.
   const hits = [];
   for (const w of words) {
-    const c = clean(w.text);
-    for (const day of WEEKDAYS) {
-      if (ALIASES[day].includes(c)) hits.push({ day, ...w });
-    }
+    const day = weekdayFor(w.text);
+    if (day) hits.push({ day, ...w });
   }
   if (hits.length < 5) return null;
 
@@ -35,7 +65,6 @@ function findHeaderCandidates(words) {
     // Tenta iniciar a sequência em cada ocorrência de domingo. Cabeçalhos
     // repetidos em quadros vizinhos deixam de sobrescrever a mesma coluna.
     for (let start = 0; start < row.length; start++) {
-      if (row[start].day !== 'SUN') continue;
       const sequence = [row[start]];
       let last = row[start];
       for (let i = start + 1; i < row.length; i++) {
@@ -56,8 +85,10 @@ function findHeaderCandidates(words) {
       const headerY = Math.max(...sequence.map((item) => item.cy));
       const duplicate = headers.find((header) =>
         Math.abs(header.headerY - headerY) < 30 &&
-        Object.keys(cols).length === Object.keys(header.cols).length &&
-        Object.keys(cols).every((day) => Math.abs(cols[day].cx - header.cols[day].cx) < 35));
+        Object.keys(cols).filter((day) => header.cols[day]).length ===
+          Math.min(Object.keys(cols).length, Object.keys(header.cols).length) &&
+        Object.keys(cols).filter((day) => header.cols[day])
+          .every((day) => Math.abs(cols[day].cx - header.cols[day].cx) < 35));
       if (!duplicate) headers.push({ cols, headerY, score });
       else if (score > duplicate.score) Object.assign(duplicate, { cols, headerY, score });
     }
@@ -132,8 +163,9 @@ export function parseSchedule(words, userName, selectedRow = null, fullName = ''
   headers.forEach((header, index) => {
     const nextHeader = headers.slice(index + 1).find((item) =>
       item.headerY > header.headerY + 40 &&
-      Math.abs(item.cols.SUN.cx - header.cols.SUN.cx) < 120 &&
-      Math.abs(item.cols.SAT.cx - header.cols.SAT.cx) < 120);
+      WEEKDAYS.filter((day) => item.cols[day] && header.cols[day]).length >= 5 &&
+      WEEKDAYS.filter((day) => item.cols[day] && header.cols[day])
+        .every((day) => Math.abs(item.cols[day].cx - header.cols[day].cx) < 120));
     const dates = findDates(words, header.cols);
     const rows = findUserRows(words, userName, header.headerY, header.cols, nextHeader?.headerY);
     rows.forEach((row) => candidates.push({ ...row, cols: header.cols, dates }));
