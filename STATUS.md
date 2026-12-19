@@ -14,4 +14,5 @@ Sempre atualizar as notas do Obsidian do projeto junto com mudanças de código 
 - OCR tenta duas combinações de imagem/modo e exibe quantidade de palavras e rótulos de dias se continuar falhando.
 - Verificação de sintaxe e regressão sintética com tabelas sobrepostas passaram. O OCR real da foto ainda aguarda teste; o navegador e o OCR não estão disponíveis nesta sessão.
 - O usuário confirmou que o GitHub Pages está ativo; o código e cache v5 mais recentes foram enviados para `main`.
+- O erro de cabeçalho persistiu no último teste do usuário; o modo duplo e o diagnóstico local foram enviados depois desse relato.
 

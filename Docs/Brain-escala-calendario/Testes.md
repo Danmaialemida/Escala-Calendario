@@ -52,6 +52,8 @@ Regressão de cabeçalho: passou cenário sintético com tabelas lado a lado e e
 
 Também passaram três variantes com cabeçalhos limpos, erros de OCR de um caractere (`5UN`, `M0N`, `FR1`) e `SUN` ausente. O OCR real da imagem continua pendente.
 
+O adaptador do Tesseract passou teste com worker simulado: configuração `eng`, modo de página solicitado, extração TSV para caixas de palavras e encerramento do worker. Esse teste não executa o OCR da foto real.
+
 ## Foto de referência
 
 - A imagem contém várias tabelas na mesma foto. Uma simulação com cabeçalho de outra tabela antes da tabela do Daniel passou e retornou os dias 13 a 19 esperados.

@@ -21,7 +21,7 @@ O agente deve ler esta nota antes de mexer no código e registrar aqui todo erro
 
 ## Abertos
 
-- 2026-12-19 | js/ocr.js e js/preprocess.js | foto de referência continua sem detectar cabeçalho após ajuste do parser | OCR dependia de uma configuração e da saída de caixas padrão | executar duas leituras (imagem original e tratada) em modos diferentes, pedir TSV e mostrar diagnóstico local; pendente confirmar resultado da JPEG
+- 2026-12-19 | js/ocr.js e js/preprocess.js | foto de referência continua sem detectar cabeçalho após ajuste do parser | causa ainda não confirmada; modo de segmentação ou saída de caixas podem contribuir | executar duas leituras (imagem original e tratada) em modos diferentes, pedir TSV e mostrar diagnóstico local; pendente confirmar resultado da JPEG
 - 2026-12-19 | js/ics.js | iPhone pode não reconhecer TZID America/Regina | incluir VTIMEZONE ou horário flutuante | aberto, não testado
 
 ## Resolvidos
