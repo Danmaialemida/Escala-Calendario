@@ -1,4 +1,4 @@
-const CACHE = 'escala-v2';
+const CACHE = 'escala-v3';
 const FILES = [
   './',
   './index.html',
@@ -43,3 +43,4 @@ self.addEventListener('fetch', (e) => {
     })
   );
 });
+
