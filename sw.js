@@ -1,4 +1,4 @@
-const CACHE = 'escala-v5';
+const CACHE = 'escala-v6';
 const FILES = [
   './',
   './index.html',

@@ -27,7 +27,7 @@ O agente deve ler esta nota antes de mexer no código e registrar aqui todo erro
 ## Resolvidos
 
 - 2026-12-19 | js/parser.js | cabeçalhos visíveis podiam não ser reconhecidos se o OCR errasse um caractere ou omitisse SUN | tolerar um erro de caractere e aceitar uma sequência ordenada de pelo menos cinco dias | 3 regressões sintéticas passaram; confirmar OCR da JPEG no celular
-- 2026-12-19 | sw.js | dispositivos com PWA instalado podiam manter arquivos antigos em cache após publicação | incrementar versão do cache do service worker para v5 para forçar atualização | mudança publicada; confirmar atualização no celular
+- 2026-12-19 | sw.js | dispositivos com PWA instalado podiam manter arquivos antigos em cache após publicação | incrementar versão do cache do service worker para v6 para forçar atualização das novas rotinas de OCR | mudança publicada; confirmar atualização no celular
 - 2026-12-19 | js/parser.js | ao encontrar vários cabeçalhos, o parser podia buscar o nome na seção errada | associar cada cabeçalho às linhas até o próximo quadro e procurar o nome em cada seção | correção implementada; aguarda confirmação no celular
 - 2026-12-19 | js/parser.js | cabeçalhos de tabelas lado a lado eram agrupados pela altura | selecionar sequência horizontal e aceitar nomes completos dos dias em inglês | correção publicada; OCR real ainda precisa de confirmação
 
