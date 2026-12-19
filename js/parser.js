@@ -10,7 +10,13 @@ const ALIASES = {
   THUR: ['THUR', 'THU', 'THURS', 'THURSDAY'],
   FRI: ['FRI', 'FRIDAY'],
   SAT: ['SAT', 'SATURDAY']
-}function findHeaderColumns(words) {
+};
+
+function clean(s) {
+  return s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+function findHeaderColumns(words) {
   // A foto pode conter várias tabelas na mesma altura. Agrupar só por Y
   // mistura os dias delas; avalia sequências ordenadas de cabeçalhos por X.
   const hits = [];
