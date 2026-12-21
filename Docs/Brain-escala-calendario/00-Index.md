@@ -24,7 +24,7 @@ PWA estático que lê a foto de uma escala de trabalho, acha a linha do usuário
 
 ## Estado atual
 
-- 2026-12-21: opção de turno manhã/dia ou noite na tela inicial; interface toda em inglês; cache v9
+- 2026-12-21: opção de turno manhã/dia ou noite na tela inicial; interface toda em inglês; cache v10
 - 2026-12-21: foto real lida no Edge do computador, 7 de 7 dias do Daniel corretos, até gerar o ICS. Publicado em `main`; falta testar no celular. Limites em [[Bugs]] e medições em [[Testes]]
 - 2026-12-21: célula vazia, avisos de incerteza, VAC e cache v7 corrigidos
 - Parser/OCR agora tentam modos alternativos e exibem diagnóstico local; regressões sintéticas passaram
