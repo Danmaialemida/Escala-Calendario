@@ -24,7 +24,7 @@ Voltar: [[00-Index]]
 ## Dados
 
 - Foto: processada no aparelho, nunca enviada
-- localStorage: só o nome do usuário, o nome completo escolhido e o fuso horário
+- localStorage: só o nome do usuário, o nome completo escolhido, o período do turno e o fuso horário
 - Calendário: arquivo ICS importado pelo próprio celular
 
 ## Dependência externa

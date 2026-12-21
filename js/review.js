@@ -2,8 +2,8 @@
 import { fmt, parseHHMM } from './normalize.js';
 
 const LABELS = {
-  SUN: 'Domingo', MON: 'Segunda', TUE: 'Terça', WED: 'Quarta',
-  THUR: 'Quinta', FRI: 'Sexta', SAT: 'Sábado'
+  SUN: 'Sunday', MON: 'Monday', TUE: 'Tuesday', WED: 'Wednesday',
+  THUR: 'Thursday', FRI: 'Friday', SAT: 'Saturday'
 };
 
 export function renderReview(days, container) {
@@ -14,7 +14,7 @@ export function renderReview(days, container) {
     card.dataset.index = i;
 
     const title = document.createElement('h3');
-    title.textContent = LABELS[d.weekday] + (d.date ? ' · dia ' + d.date : '');
+    title.textContent = LABELS[d.weekday] + (d.date ? ' · day ' + d.date : '');
     card.appendChild(title);
 
     if (!d.date) {
@@ -26,7 +26,7 @@ export function renderReview(days, container) {
       if (i === 0) {
         const tip = document.createElement('p');
         tip.className = 'muted';
-        tip.textContent = 'Informe a data deste domingo; os outros dias são preenchidos.';
+        tip.textContent = 'Enter the date of this Sunday; the other days fill in automatically.';
         card.appendChild(tip);
         dl.addEventListener('change', () => {
           if (!dl.value) return;
@@ -41,7 +41,7 @@ export function renderReview(days, container) {
 
     const sel = document.createElement('select');
     sel.className = 'f-type';
-    [['work', 'Trabalho'], ['off', 'OFF (folga)'], ['vac', 'VAC (férias)']].forEach(([v, t]) => {
+    [['work', 'Work'], ['off', 'OFF (day off)'], ['vac', 'VAC (vacation)']].forEach(([v, t]) => {
       const o = document.createElement('option');
       o.value = v;
       o.textContent = t;
@@ -68,14 +68,14 @@ export function renderReview(days, container) {
       const photo = document.createElement('img');
       photo.className = 'cell-photo';
       photo.src = d.image;
-      photo.alt = 'Recorte da foto';
+      photo.alt = 'Photo crop';
       card.appendChild(photo);
     }
 
     if (d.rawText) {
       const hint = document.createElement('p');
       hint.className = 'muted';
-      hint.textContent = 'Li na imagem: ' + d.rawText;
+      hint.textContent = 'Read from image: ' + d.rawText;
       card.appendChild(hint);
     }
 
@@ -116,7 +116,7 @@ export function renderSummary(days, ul) {
     let what;
     if (d.type === 'off') what = 'OFF';
     else if (d.type === 'vac') what = 'VAC';
-    else what = fmt(d.start) + ' às ' + fmt(d.end);
+    else what = fmt(d.start) + ' to ' + fmt(d.end);
     li.textContent = LABELS[d.weekday] + ' ' + when + ': ' + what;
     ul.appendChild(li);
   });

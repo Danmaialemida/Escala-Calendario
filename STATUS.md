@@ -6,6 +6,7 @@ Sempre atualizar as notas do Obsidian do projeto junto com mudanças de código 
 
 ## Estado atual
 
+- 2026-12-21: opção de turno manhã/dia ou noite na tela inicial; interface toda em inglês; cache v9. Falta testar no celular.
 - 2026-12-21: corrigidos localmente a folga sem aviso em célula vazia, a perda dos avisos de incerteza, a leitura de VAC e o cache (v7).
 - 2026-12-21: leitura refeita célula por célula. Com a foto real, no Edge do computador, os 7 dias do Daniel saíram corretos até o ICS. Publicado em `main`. Falta testar no celular e testar fotos de outras semanas.
 

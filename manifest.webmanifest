@@ -1,6 +1,7 @@
 {
-  "name": "Escala Calendário",
-  "short_name": "Escala",
+  "name": "Shift Calendar",
+  "short_name": "Shifts",
+  "lang": "en",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

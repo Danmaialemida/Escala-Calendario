@@ -83,6 +83,19 @@ export function mergeCellReading(day, cellText, isDark = false) {
   return { ...day, ...cell, rawText: text, uncertain: cell.uncertain || doubt || conflict };
 }
 
+// Turno da noite: inícios lidos de manhã (1 a 11) passam para a noite, com o fim junto.
+// Inícios ao meio-dia ou à tarde não mudam.
+export function applyPeriod(day, period) {
+  if (period !== 'night' || day.type !== 'work' || !day.start || !day.end || day.start.h >= 12) return day;
+  const end = day.end.h + 24 * (day.endDayOffset || 0) + 12;
+  return {
+    ...day,
+    start: { h: day.start.h + 12, m: day.start.m },
+    end: { h: end % 24, m: day.end.m },
+    endDayOffset: Math.floor(end / 24)
+  };
+}
+
 export function fmt(t) {
   if (!t) return '';
   const hh = String(t.h).padStart(2, '0');

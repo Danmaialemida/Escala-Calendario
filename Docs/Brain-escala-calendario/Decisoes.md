@@ -19,5 +19,7 @@ Voltar: [[00-Index]]
 - Nome repetido na escala resolvido com tela de escolha em vez de campo de função (cleaner, porter). A função não muda a leitura; o nome completo resolve. Campo de função fica como ideia futura, só se virar problema
 - 2026-12-21: ler por célula, e não pela página inteira, porque o OCR geral se perde com a letra de mão
 - 2026-12-21: não adivinhar a data; o usuário informa o domingo, pois uma semana errada estragaria o calendário
+- 2026-12-21: a escala não indica AM/PM, então o usuário escolhe manhã/dia ou noite na tela inicial; exceções são corrigidas na validação
+- 2026-12-21: interface, nome do app (Shift Calendar) e evento do calendário (Work) em inglês, a pedido do Daniel. Notas e comentários do código seguem em português
 
 Veja [[Infraestrutura]].

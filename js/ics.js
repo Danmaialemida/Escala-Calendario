@@ -35,7 +35,7 @@ export function buildIcs(days, tz, userName) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Escala Calendario//PT',
+    'PRODID:-//Shift Calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH'
   ];
@@ -52,7 +52,7 @@ export function buildIcs(days, tz, userName) {
       lines.push('DTSTART;TZID=' + tz + ':' + dateTime(d.fullDate, d.start));
       const offset = d.endDayOffset ?? ((d.end.h * 60 + d.end.m) <= (d.start.h * 60 + d.start.m) ? 1 : 0);
       lines.push('DTEND;TZID=' + tz + ':' + dateTime(addDaysIso(d.fullDate, offset), d.end));
-      lines.push('SUMMARY:' + esc('Trabalho'));
+      lines.push('SUMMARY:' + esc('Work'));
     } else {
       const label = d.type === 'vac' ? 'VAC' : 'OFF';
       lines.push('DTSTART;VALUE=DATE:' + dateOnly(d.fullDate));

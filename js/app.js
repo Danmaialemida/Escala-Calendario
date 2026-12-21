@@ -4,7 +4,7 @@ import { preprocess } from './preprocess.js';
 import { createOcrSession } from './ocr.js';
 import { readNames, matchRows, readRow } from './table.js';
 import { parseSchedule } from './parser.js';
-import { mergeCellReading } from './normalize.js';
+import { mergeCellReading, applyPeriod } from './normalize.js';
 import { renderReview, readReview, renderSummary } from './review.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
@@ -24,7 +24,7 @@ async function endSession() {
 
 function showFailure(err) {
   console.error(err);
-  $('errorMessage').textContent = 'Erro ao ler a imagem: ' + (err?.message || 'falha desconhecida');
+  $('errorMessage').textContent = 'Error reading the image: ' + (err?.message || 'unknown error');
   $('debugWords').textContent = '';
   endSession().catch(() => {});
   show('error');
@@ -68,23 +68,24 @@ async function handleImage(file) {
   const cfg = loadConfig();
   const name = $('userName').value.trim();
   if (!name) {
-    alert('Digite o seu nome como aparece na escala.');
+    alert('Enter your name as it appears on the schedule.');
     return;
   }
 
   saveConfig({
     ...cfg,
     userName: name,
+    shiftPeriod: $('shiftPeriod').value,
     timezone: $('timezone').value.trim() || 'America/Regina'
   });
 
   show('processing');
   $('progress').value = 0;
-  $('progressText').textContent = 'Preparando a imagem';
+  $('progressText').textContent = 'Preparing the image';
 
   try {
     const canvases = await preprocess(file);
-    $('progressText').textContent = 'Lendo o texto';
+    $('progressText').textContent = 'Reading the text';
     processedCanvas = canvases.enhancedCanvas;
     ocrSession = await createOcrSession((p) => onOcrProgress?.(p));
 
@@ -96,7 +97,7 @@ async function handleImage(file) {
     if (matches.length) {
       const openRow = async (row) => {
         show('processing');
-        $('progressText').textContent = 'Lendo os horários de ' + row.label;
+        $('progressText').textContent = 'Reading shifts for ' + row.label;
         const parsed = await readRow(processedCanvas, ocrSession, row, rows, progress);
         await endSession();
         finishParsing(parsed, row.label);
@@ -116,7 +117,7 @@ async function handleImage(file) {
 
     let result = parseSchedule(ocrWords, name, null, cfg.fullName || '');
     if (result.error) {
-      $('progressText').textContent = 'Tentando outra leitura da imagem';
+      $('progressText').textContent = 'Trying another way to read the image';
       const alternateWords = await ocrSession.read(canvases.sourceCanvas, '6');
       const alternateResult = parseSchedule(alternateWords, name, null, cfg.fullName || '');
       const initialScore = (result.debug?.weekdayTokens.length || 0) * 100 + (result.debug?.wordCount || 0);
@@ -129,11 +130,11 @@ async function handleImage(file) {
     if (result.error) {
       const debug = result.debug;
       const details = debug
-        ? '\n\nDiagnóstico: o OCR leu ' + debug.wordCount + ' palavras; rótulos de dias reconhecidos: ' +
-          (debug.weekdayTokens.join(', ') || 'nenhum') + '.'
+        ? '\n\nDetails: the OCR read ' + debug.wordCount + ' words; day labels recognized: ' +
+          (debug.weekdayTokens.join(', ') || 'none') + '.'
         : '';
       $('errorMessage').textContent = result.error + details;
-      $('debugWords').textContent = (debug?.words || ocrWords).map((w) => `${w.text} [${Math.round(w.x0)},${Math.round(w.y0)}–${Math.round(w.x1)},${Math.round(w.y1)}]`).join('\n') || 'Nenhuma palavra reconhecida.';
+      $('debugWords').textContent = (debug?.words || ocrWords).map((w) => `${w.text} [${Math.round(w.x0)},${Math.round(w.y0)}–${Math.round(w.x1)},${Math.round(w.y1)}]`).join('\n') || 'No words recognized.';
       const debugCanvas = $('debugCanvas'); debugCanvas.width = processedCanvas.width; debugCanvas.height = processedCanvas.height;
       debugCanvas.getContext('2d').drawImage(processedCanvas, 0, 0);
       await ocrSession.terminate(); ocrSession = null;
@@ -174,7 +175,8 @@ async function readCells(result, session) {
 }
 
 function finishParsing(parsedDays, fullName) {
-  days = resolveDates(parsedDays, $('firstDate').value);
+  const period = $('shiftPeriod').value;
+  days = resolveDates(parsedDays.map((d) => applyPeriod(d, period)), $('firstDate').value);
   renderReview(days, $('cards'));
   const cfg = loadConfig();
   saveConfig({ ...cfg, fullName: fullName || cfg.fullName || '' });
@@ -205,7 +207,7 @@ function renderCandidates(candidates) {
       }
       const result = parseSchedule(ocrWords, $('userName').value.trim(), candidate);
       if (result.error || !result.days) {
-        alert(result.error || 'Não consegui ler essa linha.');
+        alert(result.error || "Couldn't read that row.");
         return;
       }
       const cfg = loadConfig();
@@ -213,7 +215,7 @@ function renderCandidates(candidates) {
       readCells(result, ocrSession).then((parsed) => {
         ocrSession?.terminate(); ocrSession = null;
         finishParsing(parsed, candidate.name);
-      }).catch((err) => alert('Falha ao ler as células: ' + err.message));
+      }).catch((err) => alert('Failed to read the cells: ' + err.message));
     });
     container.appendChild(button);
   });
@@ -223,6 +225,10 @@ function init() {
   const cfg = loadConfig();
   $('userName').value = cfg.userName || '';
   $('timezone').value = cfg.timezone || 'America/Regina';
+  $('shiftPeriod').value = cfg.shiftPeriod === 'night' ? 'night' : 'day';
+  $('shiftPeriod').addEventListener('change', () => {
+    saveConfig({ ...loadConfig(), shiftPeriod: $('shiftPeriod').value });
+  });
   $('btnClearName').hidden = !($('userName').value || cfg.fullName);
 
   initCapture(handleImage);
@@ -245,12 +251,12 @@ function init() {
     days = readReview(days, $('cards'));
     const missing = days.some((d) => !d.fullDate);
     if (missing) {
-      alert('Preencha a data de todos os dias antes de continuar.');
+      alert('Fill in the date for every day before continuing.');
       return;
     }
     const bad = days.some((d) => d.type === 'work' && (!d.start || !d.end));
     if (bad) {
-      alert('Há dias de trabalho sem horário de início ou fim.');
+      alert('Some work days are missing a start or end time.');
       return;
     }
     renderSummary(days, $('summary'));
@@ -262,7 +268,7 @@ function init() {
   $('btnApprove').addEventListener('click', () => {
     const cfg2 = loadConfig();
     const ics = buildIcs(days, cfg2.timezone || 'America/Regina', cfg2.userName || 'user');
-    downloadIcs(ics, 'escala.ics');
+    downloadIcs(ics, 'shifts.ics');
     show('done');
   });
 

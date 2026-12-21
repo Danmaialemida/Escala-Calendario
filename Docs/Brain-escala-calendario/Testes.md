@@ -71,6 +71,8 @@ O adaptador do Tesseract passou teste com worker simulado: configuração `eng`,
 - Limite: a lista de turnos conhecidos inclui os desta mesma foto; falta medir com fotos de outras semanas.
 - Publicado em `main`; ainda não testado no celular.
 
+Os horários abaixo são da opção manhã/dia. O turno real do Daniel é à noite, 18:30 às 03:00 do dia seguinte: com a opção noite, a foto real gerou esse horário no ICS (Edge do computador). Veja [[Regras-de-negocio]].
+
 Esperado para Daniel, lido visualmente da foto (terça tem rasura, confirmar):
 
 | Dia | Turno |

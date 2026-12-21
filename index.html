@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,28 +7,34 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/style.css">
-  <title>Escala Calendário</title>
+  <title>Shift Calendar</title>
 </head>
 <body>
   <main>
 
     <section id="screen-home" class="screen active">
-      <h1>Escala Calendário</h1>
-      <p class="muted">Tire foto da escala e gere os eventos do seu calendário.</p>
+      <h1>Shift Calendar</h1>
+      <p class="muted">Take a photo of the schedule and create your calendar events.</p>
 
-      <label for="userName">Seu nome na escala</label>
-      <input id="userName" type="text" placeholder="Ex.: Daniel" autocomplete="off">
-      <button id="btnClearName" class="text-button" type="button" hidden>Limpar nome salvo</button>
+      <label for="userName">Your name on the schedule</label>
+      <input id="userName" type="text" placeholder="E.g. Daniel" autocomplete="off">
+      <button id="btnClearName" class="text-button" type="button" hidden>Clear saved name</button>
 
-      <label for="timezone">Fuso horário</label>
+      <label for="shiftPeriod">My shift is</label>
+      <select id="shiftPeriod">
+        <option value="day">Morning / day (630-3 = 6:30 AM to 3:00 PM)</option>
+        <option value="night">Night (630-3 = 6:30 PM to 3:00 AM)</option>
+      </select>
+
+      <label for="timezone">Time zone</label>
       <input id="timezone" type="text" placeholder="America/Regina">
 
-      <label for="firstDate">Data do primeiro dia da escala (opcional)</label>
+      <label for="firstDate">First day of the schedule, Sunday (optional)</label>
       <input id="firstDate" type="date">
 
       <div class="row">
-        <button id="btnCamera" class="primary">Tirar foto</button>
-        <button id="btnGallery">Escolher da galeria</button>
+        <button id="btnCamera" class="primary">Take photo</button>
+        <button id="btnGallery">Choose from gallery</button>
       </div>
 
       <input id="fileCamera" type="file" accept="image/*" capture="environment" hidden>
@@ -36,51 +42,51 @@
     </section>
 
     <section id="screen-processing" class="screen">
-      <h2>Lendo a imagem...</h2>
+      <h2>Reading the image...</h2>
       <progress id="progress" max="100" value="0"></progress>
-      <p id="progressText" class="muted">Preparando</p>
+      <p id="progressText" class="muted">Preparing</p>
     </section>
 
     <section id="screen-error" class="screen">
-      <h2>Não consegui ler a escala</h2>
+      <h2>Couldn't read the schedule</h2>
       <p id="errorMessage"></p>
       <canvas id="debugCanvas"></canvas>
       <pre id="debugWords"></pre>
-      <button id="btnErrorBack" type="button">Voltar</button>
+      <button id="btnErrorBack" type="button">Back</button>
     </section>
 
     <section id="screen-pick" class="screen">
-      <h2>Qual é o seu nome?</h2>
-      <p class="muted">Encontrei mais de uma linha parecida. Escolha a sua.</p>
+      <h2>Which one is you?</h2>
+      <p class="muted">More than one row looks like your name. Choose yours.</p>
       <div id="candidates" class="candidate-list"></div>
-      <div class="row"><button id="btnPickBack">Voltar</button></div>
+      <div class="row"><button id="btnPickBack">Back</button></div>
     </section>
 
     <section id="screen-review" class="screen">
-      <h2>Confira os dias</h2>
-      <p class="muted">Corrija o que estiver errado. Cartões amarelos tiveram leitura incerta.</p>
+      <h2>Check your days</h2>
+      <p class="muted">Fix anything that is wrong. Yellow cards were hard to read.</p>
       <div id="cards"></div>
       <div class="row">
-        <button id="btnBackHome">Voltar</button>
-        <button id="btnToConfirm" class="primary">Continuar</button>
+        <button id="btnBackHome">Back</button>
+        <button id="btnToConfirm" class="primary">Continue</button>
       </div>
     </section>
 
     <section id="screen-confirm" class="screen">
-      <h2>Enviar para o calendário?</h2>
-      <p class="muted">Confira o resumo. Ao aprovar, o arquivo de eventos será aberto no seu celular.</p>
+      <h2>Add to calendar?</h2>
+      <p class="muted">Check the summary. When you approve, your phone will download or open the events file.</p>
       <ul id="summary"></ul>
       <div class="row">
-        <button id="btnBackReview">Voltar para corrigir</button>
-        <button id="btnApprove" class="primary">Aprovar e enviar</button>
+        <button id="btnBackReview">Back to edit</button>
+        <button id="btnApprove" class="primary">Approve and add</button>
       </div>
     </section>
 
     <section id="screen-done" class="screen">
-      <h2>Pronto</h2>
-      <p>O arquivo foi gerado. Abra-o para importar os eventos no calendário.</p>
+      <h2>Done</h2>
+      <p>The file is ready. Open it to import the events into your calendar.</p>
       <div class="row">
-        <button id="btnNew" class="primary">Nova escala</button>
+        <button id="btnNew" class="primary">New schedule</button>
       </div>
     </section>
 

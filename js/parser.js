@@ -225,7 +225,7 @@ function previewForRow(words, row, cells) {
 export function parseSchedule(words, userName, selectedRow = null, fullName = '') {
   const names = findNameBands(words);
   const matchedNames = names.filter((row) => nameMatches(row, userName));
-  if (!matchedNames.length) return { error: 'Não achei o nome "' + userName + '" na imagem.' };
+  if (!matchedNames.length) return { error: 'Couldn\'t find the name "' + userName + '" in the image.' };
 
   // O nome é localizado antes. Para cada ocorrência, procura o cabeçalho mais próximo acima.
   const headers = findHeaderRows(words);
@@ -256,7 +256,7 @@ export function parseSchedule(words, userName, selectedRow = null, fullName = ''
   if (!candidates.length) {
     const tokens = headerHits(words).map((word) => word.text).slice(0, 20);
     return {
-      error: 'Não achei um cabeçalho acima da linha de "' + userName + '".',
+      error: 'Couldn\'t find a header above the row for "' + userName + '".',
       debug: { wordCount: words.length, weekdayTokens: tokens,
         words: words.map((word) => ({ text: word.text, x0: word.x0, y0: word.y0, x1: word.x1, y1: word.y1 })) }
     };

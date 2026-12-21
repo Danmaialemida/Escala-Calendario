@@ -7,7 +7,7 @@ function loadScript(src) {
     const s = document.createElement('script');
     s.src = src;
     s.onload = resolve;
-    s.onerror = () => reject(new Error('Falha ao carregar o OCR'));
+    s.onerror = () => reject(new Error('Failed to load the OCR. Check your internet connection.'));
     document.head.appendChild(s);
   });
 }
