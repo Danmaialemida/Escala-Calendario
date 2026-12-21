@@ -1,7 +1,7 @@
----
+﻿---
 tipo: index
 app: escala-calendario
-atualizado: 2026-12-19
+atualizado: 2026-12-21
 tags: [escala-calendario, index]
 ---
 
@@ -24,11 +24,12 @@ PWA estático que lê a foto de uma escala de trabalho, acha a linha do usuário
 
 ## Estado atual
 
-- Parser/OCR agora tentam modos alternativos e exibem diagnóstico local; regressões sintéticas passaram, falta confirmar a JPEG no celular
+- 2026-12-21: foto real lida no Edge do computador, 7 de 7 dias do Daniel corretos, até gerar o ICS. Publicado em `main`; falta testar no celular. Limites em [[Bugs]] e medições em [[Testes]]
+- 2026-12-21: célula vazia, avisos de incerteza, VAC e cache v7 corrigidos
+- Parser/OCR agora tentam modos alternativos e exibem diagnóstico local; regressões sintéticas passaram
 
 - Projeto implementado a partir do esqueleto; normalização e parser passaram testes locais sintéticos
 - Ícones locais criados
 - Tela de escolha de nomes parecidos implementada; falta validar com foto real
 - GitHub Pages está ativo, conforme confirmação do usuário; últimas alterações ainda precisam ser servidas para validar no celular
-
 

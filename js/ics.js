@@ -19,6 +19,12 @@ function dateTime(iso, t) {
   return dateOnly(iso) + 'T' + pad(t.h) + pad(t.m) + '00';
 }
 
+function addDaysIso(iso, days) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.getUTCFullYear() + '-' + pad(dt.getUTCMonth() + 1) + '-' + pad(dt.getUTCDate());
+}
+
 function stamp() {
   const n = new Date();
   return n.getUTCFullYear() + pad(n.getUTCMonth() + 1) + pad(n.getUTCDate()) +
@@ -44,7 +50,8 @@ export function buildIcs(days, tz, userName) {
 
     if (d.type === 'work' && d.start && d.end) {
       lines.push('DTSTART;TZID=' + tz + ':' + dateTime(d.fullDate, d.start));
-      lines.push('DTEND;TZID=' + tz + ':' + dateTime(d.fullDate, d.end));
+      const offset = d.endDayOffset ?? ((d.end.h * 60 + d.end.m) <= (d.start.h * 60 + d.start.m) ? 1 : 0);
+      lines.push('DTEND;TZID=' + tz + ':' + dateTime(addDaysIso(d.fullDate, offset), d.end));
       lines.push('SUMMARY:' + esc('Trabalho'));
     } else {
       const label = d.type === 'vac' ? 'VAC' : 'OFF';

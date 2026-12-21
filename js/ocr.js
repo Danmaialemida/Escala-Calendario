@@ -33,7 +33,7 @@ function parseTsv(tsv) {
   return words;
 }
 
-export async function runOcr(canvas, onProgress, pageSegMode = '11') {
+export async function createOcrSession(onProgress) {
   await loadScript(TESSERACT_URL);
 
   const worker = await window.Tesseract.createWorker('eng', 1, {
@@ -42,10 +42,12 @@ export async function runOcr(canvas, onProgress, pageSegMode = '11') {
     }
   });
 
-  try {
+  return {
+    async read(canvas, pageSegMode = '11', whitelist = '') {
     await worker.setParameters({
       tessedit_pageseg_mode: String(pageSegMode),
-      preserve_interword_spaces: '1'
+      preserve_interword_spaces: '1',
+      tessedit_char_whitelist: whitelist
     });
 
     // TSV conserva uma caixa por palavra de forma explícita.
@@ -66,8 +68,13 @@ export async function runOcr(canvas, onProgress, pageSegMode = '11') {
       });
     }
     return words.length ? words : parseTsv(result.data.tsv);
-  } finally {
-    await worker.terminate();
-  }
+    },
+    terminate: () => worker.terminate()
+  };
 }
 
+export async function runOcr(canvas, onProgress, pageSegMode = '11') {
+  const session = await createOcrSession(onProgress);
+  try { return await session.read(canvas, pageSegMode); }
+  finally { await session.terminate(); }
+}

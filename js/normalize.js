@@ -34,10 +34,12 @@ function to24(start, end) {
   // Inícios entre 1 e 5 representam turnos da tarde nesta escala.
   if (sh >= 1 && sh <= 5) sh += 12;
   if (eh <= sh) eh += 12;
-  if (eh >= 24) eh %= 24;
+  const endDayOffset = Math.floor(eh / 24);
+  eh %= 24;
   return {
     start: { h: sh, m: start.m },
-    end: { h: eh, m: end.m }
+    end: { h: eh, m: end.m },
+    endDayOffset
   };
 }
 
@@ -65,7 +67,20 @@ export function normalizeCell(text) {
   }
 
   const full = to24(a, b);
-  return { type: 'work', start: full.start, end: full.end, uncertain: false, raw: t };
+  return { type: 'work', start: full.start, end: full.end, endDayOffset: full.endDayOffset, uncertain: false, raw: t };
+}
+
+// Junta a leitura da célula recortada com a da página inteira (day).
+// Na dúvida marca incerto: um turno nunca pode virar folga sem aviso.
+export function mergeCellReading(day, cellText, isDark = false) {
+  const text = (cellText || '').trim();
+  const doubt = Boolean(day.layoutUncertain) || isDark;
+  // Recorte vazio: usa a leitura da página, mas pede conferência.
+  if (!text) return { ...day, uncertain: true };
+
+  const cell = normalizeCell(text);
+  const conflict = Boolean(day.rawText) && day.type !== cell.type;
+  return { ...day, ...cell, rawText: text, uncertain: cell.uncertain || doubt || conflict };
 }
 
 export function fmt(t) {

@@ -57,7 +57,31 @@ O adaptador do Tesseract passou teste com worker simulado: configuração `eng`,
 ## Foto de referência
 
 - A imagem contém várias tabelas na mesma foto. Uma simulação com cabeçalho de outra tabela antes da tabela do Daniel passou e retornou os dias 13 a 19 esperados.
-- O OCR com a foto JPEG real e o fluxo completo no navegador ainda não foram executados neste ambiente.
+- 2026-12-21: foto da semana de 20 a 26 de dezembro de 2026, no Edge do computador, com o OCR real. Daniel saiu 7 de 7, até o ICS.
+- Medição com as 13 pessoas da foto (91 células, gabarito lido visualmente) e versões alteradas da mesma foto:
+
+| Versão da foto | Nomes achados | Células certas | Erradas sem alerta |
+| --- | --- | --- | --- |
+| Original | 13 de 13 | 80 de 91 | 0 |
+| Inclinada 2 graus | 13 de 13 | 73 de 91 | 0 |
+| Inclinada 4 graus | 2 de 13 | 7 de 14 lidas | 0 |
+| Reduzida (cerca de 1600 px) | 13 de 13 | 72 de 91 | 0 |
+| Com sombra | 13 de 13 | 76 de 91 | 0 |
+
+- Limite: a lista de turnos conhecidos inclui os desta mesma foto; falta medir com fotos de outras semanas.
+- Publicado em `main`; ainda não testado no celular.
+
+Esperado para Daniel, lido visualmente da foto (terça tem rasura, confirmar):
+
+| Dia | Turno |
+| --- | --- |
+| 20 | 06:30 às 15:00 |
+| 21 | 06:30 às 15:00 |
+| 22 | OFF |
+| 23 | 06:30 às 15:00 |
+| 24 | OFF |
+| 25 | OFF |
+| 26 | OFF |
 
 ## Variedade de fotos
 
@@ -65,4 +89,3 @@ O adaptador do Tesseract passou teste com worker simulado: configuração `eng`,
 - Testar com fotos tiradas à mão, tortas e com sombra
 
 Resultados dos testes vão em [[Bugs]].
-

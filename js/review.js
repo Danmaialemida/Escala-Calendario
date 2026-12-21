@@ -23,6 +23,20 @@ export function renderReview(days, container) {
       dl.className = 'f-date';
       dl.value = d.fullDate || '';
       card.appendChild(dl);
+      if (i === 0) {
+        const tip = document.createElement('p');
+        tip.className = 'muted';
+        tip.textContent = 'Informe a data deste domingo; os outros dias são preenchidos.';
+        card.appendChild(tip);
+        dl.addEventListener('change', () => {
+          if (!dl.value) return;
+          const [y, m, day] = dl.value.split('-').map(Number);
+          container.querySelectorAll('.card').forEach((other, k) => {
+            const input = other.querySelector('.f-date');
+            if (input && k > 0) input.value = new Date(Date.UTC(y, m - 1, day + k)).toISOString().slice(0, 10);
+          });
+        });
+      }
     }
 
     const sel = document.createElement('select');
@@ -49,6 +63,14 @@ export function renderReview(days, container) {
     times.appendChild(s);
     times.appendChild(e);
     card.appendChild(times);
+
+    if (d.image) {
+      const photo = document.createElement('img');
+      photo.className = 'cell-photo';
+      photo.src = d.image;
+      photo.alt = 'Recorte da foto';
+      card.appendChild(photo);
+    }
 
     if (d.rawText) {
       const hint = document.createElement('p');
@@ -79,6 +101,8 @@ export function readReview(days, container) {
       type,
       start: type === 'work' ? start : null,
       end: type === 'work' ? end : null,
+      endDayOffset: type === 'work' && start && end &&
+        (end.h * 60 + end.m) <= (start.h * 60 + start.m) ? 1 : 0,
       fullDate: dateInput ? dateInput.value : d.fullDate
     };
   });

@@ -1,8 +1,10 @@
 import { loadConfig, saveConfig } from './storage.js';
 import { initCapture } from './capture.js';
 import { preprocess } from './preprocess.js';
-import { runOcr } from './ocr.js';
+import { createOcrSession } from './ocr.js';
+import { readNames, matchRows, readRow } from './table.js';
 import { parseSchedule } from './parser.js';
+import { mergeCellReading } from './normalize.js';
 import { renderReview, readReview, renderSummary } from './review.js';
 import { buildIcs, downloadIcs } from './ics.js';
 
@@ -10,6 +12,23 @@ const $ = (id) => document.getElementById(id);
 let days = [];
 let ocrWords = [];
 let pendingCandidates = [];
+let processedCanvas = null;
+let ocrSession = null;
+let onOcrProgress = null;
+
+async function endSession() {
+  const session = ocrSession;
+  ocrSession = null;
+  await session?.terminate();
+}
+
+function showFailure(err) {
+  console.error(err);
+  $('errorMessage').textContent = 'Erro ao ler a imagem: ' + (err?.message || 'falha desconhecida');
+  $('debugWords').textContent = '';
+  endSession().catch(() => {});
+  show('error');
+}
 
 function show(name) {
   document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
@@ -66,12 +85,39 @@ async function handleImage(file) {
   try {
     const canvases = await preprocess(file);
     $('progressText').textContent = 'Lendo o texto';
-    ocrWords = await runOcr(canvases.sourceCanvas, (p) => { $('progress').value = p; }, '11');
+    processedCanvas = canvases.enhancedCanvas;
+    ocrSession = await createOcrSession((p) => onOcrProgress?.(p));
+
+    // Caminho principal: lê célula por célula, pelas linhas da tabela.
+    const progress = (p) => { $('progress').value = p; };
+    onOcrProgress = null;
+    const rows = await readNames(processedCanvas, ocrSession, progress);
+    const matches = matchRows(rows, name, cfg.fullName || '');
+    if (matches.length) {
+      const openRow = async (row) => {
+        show('processing');
+        $('progressText').textContent = 'Lendo os horários de ' + row.label;
+        const parsed = await readRow(processedCanvas, ocrSession, row, rows, progress);
+        await endSession();
+        finishParsing(parsed, row.label);
+      };
+      if (matches.length === 1) {
+        await openRow(matches[0]);
+      } else {
+        renderCandidates(matches.map((row) => ({ name: row.label, open: () => openRow(row) })));
+        show('pick');
+      }
+      return;
+    }
+
+    // Alternativa: sem tabela ou nome reconhecível, lê a página inteira.
+    onOcrProgress = progress;
+    ocrWords = await ocrSession.read(canvases.enhancedCanvas, '11');
 
     let result = parseSchedule(ocrWords, name, null, cfg.fullName || '');
     if (result.error) {
       $('progressText').textContent = 'Tentando outra leitura da imagem';
-      const alternateWords = await runOcr(canvases.enhancedCanvas, (p) => { $('progress').value = p; }, '6');
+      const alternateWords = await ocrSession.read(canvases.sourceCanvas, '6');
       const alternateResult = parseSchedule(alternateWords, name, null, cfg.fullName || '');
       const initialScore = (result.debug?.weekdayTokens.length || 0) * 100 + (result.debug?.wordCount || 0);
       const alternateScore = (alternateResult.debug?.weekdayTokens.length || 0) * 100 + (alternateResult.debug?.wordCount || 0);
@@ -86,8 +132,12 @@ async function handleImage(file) {
         ? '\n\nDiagnóstico: o OCR leu ' + debug.wordCount + ' palavras; rótulos de dias reconhecidos: ' +
           (debug.weekdayTokens.join(', ') || 'nenhum') + '.'
         : '';
-      alert(result.error + ' Tente outra foto, mais reta e com boa luz.' + details);
-      show('home');
+      $('errorMessage').textContent = result.error + details;
+      $('debugWords').textContent = (debug?.words || ocrWords).map((w) => `${w.text} [${Math.round(w.x0)},${Math.round(w.y0)}–${Math.round(w.x1)},${Math.round(w.y1)}]`).join('\n') || 'Nenhuma palavra reconhecida.';
+      const debugCanvas = $('debugCanvas'); debugCanvas.width = processedCanvas.width; debugCanvas.height = processedCanvas.height;
+      debugCanvas.getContext('2d').drawImage(processedCanvas, 0, 0);
+      await ocrSession.terminate(); ocrSession = null;
+      show('error');
       return;
     }
 
@@ -97,12 +147,30 @@ async function handleImage(file) {
       show('pick');
       return;
     }
-    finishParsing(result.days, result.rowName);
+    const readDays = await readCells(result, ocrSession);
+    await ocrSession.terminate(); ocrSession = null;
+    finishParsing(readDays, result.rowName);
   } catch (err) {
-    console.error(err);
-    alert('Erro ao ler a imagem. Tente novamente.');
-    show('home');
+    showFailure(err);
   }
+}
+
+async function readCells(result, session) {
+  if (!result.cellRegions || !session) return result.days;
+  const source = processedCanvas;
+  return Promise.all(result.days.map(async (day) => {
+    const r = result.cellRegions[day.weekday];
+    const x0 = Math.max(0, Math.floor(r.x0)), y0 = Math.max(0, Math.floor(r.y0));
+    const x1 = Math.min(source.width, Math.ceil(r.x1)), y1 = Math.min(source.height, Math.ceil(r.y1));
+    const crop = document.createElement('canvas'); crop.width = Math.max(1, (x1 - x0) * 2); crop.height = Math.max(1, (y1 - y0) * 2);
+    crop.getContext('2d').drawImage(source, x0, y0, x1 - x0, y1 - y0, 0, 0, crop.width, crop.height);
+    const words = await session.read(crop, '7', '0123456789-:VACvac');
+    const rawText = words.map((w) => w.text).join('').trim();
+    const image = source.getContext('2d').getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
+    let dark = 0; for (let i = 0; i < image.length; i += 4) if (image[i] < 45) dark++;
+    const isDark = dark / (image.length / 4) > 0.10;
+    return mergeCellReading(day, rawText, isDark);
+  }));
 }
 
 function finishParsing(parsedDays, fullName) {
@@ -131,6 +199,10 @@ function renderCandidates(candidates) {
       button.appendChild(detail);
     }
     button.addEventListener('click', () => {
+      if (candidate.open) {
+        candidate.open().catch(showFailure);
+        return;
+      }
       const result = parseSchedule(ocrWords, $('userName').value.trim(), candidate);
       if (result.error || !result.days) {
         alert(result.error || 'Não consegui ler essa linha.');
@@ -138,7 +210,10 @@ function renderCandidates(candidates) {
       }
       const cfg = loadConfig();
       saveConfig({ ...cfg, fullName: candidate.name });
-      finishParsing(result.days, candidate.name);
+      readCells(result, ocrSession).then((parsed) => {
+        ocrSession?.terminate(); ocrSession = null;
+        finishParsing(parsed, candidate.name);
+      }).catch((err) => alert('Falha ao ler as células: ' + err.message));
     });
     container.appendChild(button);
   });
@@ -161,7 +236,8 @@ function init() {
     $('btnClearName').hidden = true;
   });
 
-  $('btnPickBack').addEventListener('click', () => show('home'));
+  $('btnPickBack').addEventListener('click', () => { endSession().catch(() => {}); show('home'); });
+  $('btnErrorBack').addEventListener('click', () => show('home'));
 
   $('btnBackHome').addEventListener('click', () => show('home'));
 
@@ -198,4 +274,3 @@ function init() {
 }
 
 init();
-

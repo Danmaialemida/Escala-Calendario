@@ -25,7 +25,10 @@ Voltar: [[00-Index]]
 - js/capture.js: câmera e galeria
 - js/preprocess.js: cinza, contraste, binarização
 - js/ocr.js: Tesseract, devolve palavras com posição
-- js/parser.js: cabeçalho, datas, linha do usuário, colunas
+- js/grid.js: acha e limpa as células pelas linhas da tabela
+- js/table.js: caminho principal, lê nomes e dias célula por célula
+- js/shifts.js: escolhe o turno a partir de várias leituras
+- js/parser.js: caminho alternativo, lê a página inteira
 - js/normalize.js: texto da célula vira turno
 - js/review.js: validação e resumo
 - js/ics.js: gera e baixa o ICS

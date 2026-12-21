@@ -6,6 +6,10 @@ tags: [escala-calendario, agente]
 
 # Regras do agente
 
+## Regra permanente
+
+Sempre atualizar as notas do Obsidian do projeto junto com mudanças de código ou decisões: registrar correções em [[Bugs]], atualizar [[00-Index]] e revisar a nota técnica relacionada. Consultar também `STATUS.md` na raiz do projeto.
+
 Voltar: [[00-Index]]
 
 - Antes de mexer no código, ler [[Bugs]] e [[Decisoes]]

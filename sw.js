@@ -1,4 +1,4 @@
-const CACHE = 'escala-v6';
+const CACHE = 'escala-v7';
 const FILES = [
   './',
   './index.html',
@@ -12,6 +12,9 @@ const FILES = [
   './js/preprocess.js',
   './js/ocr.js',
   './js/parser.js',
+  './js/grid.js',
+  './js/shifts.js',
+  './js/table.js',
   './js/normalize.js',
   './js/review.js',
   './js/ics.js'
@@ -43,4 +46,3 @@ self.addEventListener('fetch', (e) => {
     })
   );
 });
-

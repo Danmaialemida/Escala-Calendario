@@ -17,5 +17,7 @@ Voltar: [[00-Index]]
 - Nenhuma camada de segurança extra: não há dado de usuário nem segredo no código; uso pessoal, esposa e talvez colegas
 - Traço vira OFF e VAC aparece como VAC no calendário
 - Nome repetido na escala resolvido com tela de escolha em vez de campo de função (cleaner, porter). A função não muda a leitura; o nome completo resolve. Campo de função fica como ideia futura, só se virar problema
+- 2026-12-21: ler por célula, e não pela página inteira, porque o OCR geral se perde com a letra de mão
+- 2026-12-21: não adivinhar a data; o usuário informa o domingo, pois uma semana errada estragaria o calendário
 
 Veja [[Infraestrutura]].

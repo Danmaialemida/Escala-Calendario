@@ -40,3 +40,7 @@ progress { width: 100%; height: 16px; }
 .times { display: flex; gap: 8px; }
 #summary { padding-left: 18px; }
 #summary li { margin: 6px 0; }
+.debug-canvas { display: block; width: 100%; height: auto; margin: 1rem 0; }
+#debugWords { max-height: 18rem; overflow: auto; white-space: pre-wrap; font-size: .75rem; }
+
+.cell-photo { display: block; max-width: 100%; height: 72px; margin-top: 10px; border-radius: 6px; }
